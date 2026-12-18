@@ -1,0 +1,21 @@
+{"title": "Why Do Wombats Poop Cubes?",
+ "caption": "Round exit. Square poop. Ten metres of very clever plumbing. #wombat #animals #science #funfacts #shorts",
+ "hook_text": "WHY CUBES?!",
+ "facts": ["Wombat intestines are roughly 10 metres long.", "Two grooves in the intestine wall are more elastic.", "Feces stay liquid-like through the first 75% of the intestine.", "The cube shape forms in the final 8%.", "A wombat can produce up to 100 droppings per night, placed on rocks and logs to communicate."],
+ "scenes": [
+  {"narration": "Why does a wombat poop tiny cubes? Not round blobs. Actual cubes.", "headline": "WHY CUBES?!", "layout": "think", "prop": "wombat", "face": "confused", "gag": "shock"},
+  {"narration": "Your first guess is a square-shaped exit. Very logical. Totally wrong.", "headline": "SQUARE EXIT?", "layout": "figure_with", "prop": "poop", "tag": "square exit?", "face": "happy"},
+  {"narration": "Wombats have perfectly round bottoms, just like every other animal out there.", "headline": "NOPE, IT'S ROUND", "layout": "crossed_out", "props": ["poop", "ruler"], "gag": "sidekick", "quip": "NICE TRY, GENIUS"},
+  {"narration": "The real trick happens inside, in a gut that is roughly ten metres long.", "headline": "10 METRES OF GUT", "layout": "big_number", "text": "10 METRES"},
+  {"narration": "And that gut has two grooves that are stretchier than the rest of the wall.", "headline": "TWO STRETCHY GROOVES", "layout": "labeled", "prop": "intestine", "tags": ["stretchy", "stiff", "stretchy"], "gag": "bonk", "gag_prop": "intestine"},
+  {"narration": "As the waste travels along, it slowly dries out, but not evenly.", "headline": "DRYING UNEVENLY", "layout": "versus", "props": ["drop", "sun"], "labels": ["wet", "dry"], "gag": "sweat"},
+  {"narration": "The stretchy and stiff parts squeeze it differently, pressing in four flat sides.", "headline": "SQUEEZE, SQUEEZE", "layout": "steps", "props": ["wombat", "intestine", "poop"], "labels": ["eat", "squeeze", "cube"]},
+  {"narration": "Researchers found it stays almost liquid for the first seventy five percent of the trip.", "headline": "STILL LIQUID", "layout": "big_number", "text": "75%"},
+  {"narration": "Then it firms up, and the corners form in the final eight percent.", "headline": "CORNERS AT THE END", "layout": "figure_with", "prop": "magnifier", "tag": "final 8%", "face": "surprised", "gag": "bonk", "gag_prop": "magnifier"},
+  {"narration": "Wait. So the cube is finished before it ever reaches the round exit?", "headline": "WAIT...", "layout": "talk", "say": "WAIT, WHAT?", "face": "surprised", "gag": "mindblown"},
+  {"narration": "Exactly. The intestine is the cube factory. The exit just lets them out.", "headline": "THE GUT SHAPES IT", "layout": "labeled", "prop": "intestine", "tags": ["cube factory", "not the exit"], "gag": "sparkle"},
+  {"narration": "And one wombat can drop up to one hundred of these cubes in a single night.", "headline": "PER NIGHT!", "layout": "big_number", "text": "100"},
+  {"narration": "It stacks them on rocks and logs, like little notes saying this spot is mine.", "headline": "POOP MESSAGES", "layout": "figure_with", "prop": "poop", "tag": "this spot is mine", "face": "happy", "gag": "sidekick", "quip": "DID NOT ASK"},
+  {"narration": "Cubes don't roll away, so the message stays put. Nature's geometry is weirdly smart.", "headline": "CUBES DON'T ROLL", "layout": "versus", "props": ["poop", "ball"], "labels": ["stays", "rolls away"]},
+  {"narration": "So why does a wombat poop cubes? Round exit, square poop, ten metres of clever plumbing.", "headline": "ROUND EXIT, SQUARE POOP", "layout": "steps", "props": ["wombat", "intestine", "poop"], "labels": ["eat", "shape", "cube"], "gag": "sidekick", "quip": "I'M LEAVING"}
+ ]}

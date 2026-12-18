@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent Station</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">AGENT//STATION</div>
+  <div class="stat"><span>REVENUE</span><b id="rev">0.00</b></div>
+  <div class="stat"><span>COSTS</span><b id="cost">0.00</b></div>
+  <div class="stat"><span>PROFIT</span><b id="profit">0.00</b></div>
+  <div class="stat"><span>DONE TODAY</span><b id="done">0</b></div>
+  <div class="stat"><span>TASKS / CAP</span><b id="cap">0/0</b></div>
+  <div class="stat"><span>MODE</span><b id="mode">-</b></div>
+  <div class="stat"><span>MODEL</span><b id="model">-</b></div>
+  <div class="stat"><span>TOKENS/HR</span><b id="tok">0</b></div>
+  <div class="stat"><span>VIDEOS QUEUED / LIVE</span><b id="vids">0/0</b></div>
+  <div class="stat"><span>NEXT POST</span><b id="slot">-</b></div>
+  <div class="stat"><span>PLATFORMS</span><b id="plat">none</b></div>
+  <div class="stat"><span>LINK</span><b id="link">--</b></div>
+</header>
+<main>
+  <aside id="left">
+    <h2>CREW</h2>
+    <div id="agents"></div>
+  </aside>
+  <section id="center">
+    <canvas id="map"></canvas>
+    <div id="hint">click a factory to open it</div>
+    <div id="note"></div>
+    <div id="drawer" class="drawer hidden"></div>
+  </section>
+  <aside id="right">
+    <a class="queue" href="/deck" target="deck">REVIEW DECK <b id="pending">0</b></a>
+    <div class="btnrow">
+      <button id="pause">PAUSE</button>
+      <button id="pub">PUBLISHING ON</button>
+    </div>
+    <h2>OPERATIONS</h2>
+    <div id="opsSum" class="small"></div>
+    <button id="opsBtn" class="wide">OPEN OPERATIONS</button>
+    <h2>R&amp;D: WINNING FORMAT</h2>
+    <div id="rnd" class="small"></div>
+    <h2>REVENUE BY ROOM</h2>
+    <div id="rev_rooms" class="small"></div>
+    <h2>EVENT LOG</h2>
+    <div id="log"></div>
+  </aside>
+</main>
+
+<div id="ops" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head"><b>OPERATIONS</b><button class="x" data-close>&times;</button></div>
+    <div id="opsBody"></div>
+  </div>
+</div>
+
+<script>
+window.name = "station";  // the review deck links back to this tab
+const COLORS = {scripting:"#39ff88", rendering:"#ffd239", publishing:"#39ffd4", researching:"#39ff88", analyzing:"#39ffd4", working:"#39ff88", "waiting review":"#c8ff39", reviewing:"#39ffd4", assigning:"#39ffd4",
+  directing:"#39ffd4", "rendering image":"#ffd239", "fact-checking":"#39ffd4", idle:"#2f6b47", waiting:"#ff6b39", resting:"#2f6b47"};
+// room layout on a 1000 x 640 grid
+const LAYOUT = {
+  research: {x: 50, y: 25, w:230, h:150}, pod:     {x:385, y: 25, w:230, h:150}, services: {x:720, y: 25, w:230, h:150},
+  rnd:      {x: 50, y:245, w:230, h:150}, command: {x:385, y:245, w:230, h:150}, video:    {x:720, y:245, w:230, h:150},
+  content:  {x: 50, y:465, w:230, h:150}, assets:  {x:385, y:465, w:230, h:150}, ledger:   {x:720, y:465, w:230, h:150},
+};
+let S = null, t0 = performance.now(), hover = null, openRoom = null, view = {sc:1, ox:0, oy:0};
+const cv = document.getElementById("map"), ctx = cv.getContext("2d");
+const stars = Array.from({length:120}, () => [Math.random(), Math.random(), Math.random()*1.4]);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = n => Number(n || 0).toFixed(2);
+const post = (url, body) => fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body || {})})
+  .then(r => r.json()).catch(() => null);
+const opsSet = (patch, note) => post("/api/ops", Object.assign({note}, patch)).then(() => openRoom && loadRoom(openRoom));
+
+function resize(){ const r = cv.parentElement.getBoundingClientRect(); cv.width = r.width; cv.height = r.height; }
+window.addEventListener("resize", resize); resize();
+
+function center(k){ const r = LAYOUT[k]; return [r.x + r.w/2, r.y + r.h/2]; }
+function edge(k, tx, ty){   // where a line from room k's center toward (tx,ty) leaves the box
+  const r = LAYOUT[k], [cx, cy] = center(k), dx = tx - cx, dy = ty - cy;
+  const t = Math.min((r.w/2 + 4) / Math.abs(dx || 1e-6), (r.h/2 + 4) / Math.abs(dy || 1e-6));
+  return [cx + dx*t, cy + dy*t];
+}
+function curve(a, b){
+  const [ax, ay] = center(a), [bx, by] = center(b);
+  const p0 = edge(a, bx, by), p2 = edge(b, ax, ay);
+  const mx = (p0[0]+p2[0])/2, my = (p0[1]+p2[1])/2, dx = p2[0]-p0[0], dy = p2[1]-p0[1], len = Math.hypot(dx, dy) || 1;
+  const c = [mx - dy/len*28, my + dx/len*28];   // bend to one side, so a->b and b->a don't overlap
+  return [p0, c, p2];
+}
+const qpt = ([p0,c,p2], t) => [(1-t)**2*p0[0] + 2*(1-t)*t*c[0] + t*t*p2[0], (1-t)**2*p0[1] + 2*(1-t)*t*c[1] + t*t*p2[1]];
+
+function roomActive(k){
+  if (!S) return false;
+  return S.agents.some(a => a.room === k && !["idle","resting"].includes(a.status)) || S.state.directing === k || !!S.current[k];
+}
+
+function draw(){
+  const t = (performance.now() - t0) / 1000;
+  const sc = Math.min(cv.width/1000, cv.height/640), ox = (cv.width - 1000*sc)/2, oy = (cv.height - 640*sc)/2;
+  view = {sc, ox, oy};
+  ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle = "#020604"; ctx.fillRect(0,0,cv.width,cv.height);
+  for (const [sx,sy,sz] of stars){ ctx.fillStyle = `rgba(120,255,170,${0.2+0.3*Math.sin(t+sx*20)**2})`; ctx.fillRect(sx*cv.width, sy*cv.height, sz, sz); }
+  ctx.setTransform(sc,0,0,sc,ox,oy);
+  ctx.font = "13px Consolas, monospace";
+  const focus = hover || openRoom;
+  // flows between factories
+  if (S) for (const [a, b, label] of S.ops.flows){
+    const cu = curve(a, b), hot = focus && (a === focus || b === focus), live = roomActive(a);
+    ctx.strokeStyle = hot ? "rgba(57,255,212,0.7)" : "rgba(57,255,136,0.13)"; ctx.lineWidth = hot ? 2 : 1.5;
+    ctx.beginPath(); ctx.moveTo(...cu[0]); ctx.quadraticCurveTo(...cu[1], ...cu[2]); ctx.stroke();
+    // arrow head
+    const [ex, ey] = cu[2], dx = ex - cu[1][0], dy = ey - cu[1][1], L = Math.hypot(dx, dy) || 1, ux = dx/L, uy = dy/L;
+    ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - ux*10 - uy*5, ey - uy*10 + ux*5); ctx.lineTo(ex - ux*10 + uy*5, ey - uy*10 - ux*5); ctx.fill();
+    // moving packets
+    const n = live || hot ? 3 : 1;
+    for (let i = 0; i < n; i++){
+      const [px, py] = qpt(cu, ((t*0.22 + i/n) % 1));
+      ctx.fillStyle = hot ? "#39ffd4" : live ? "rgba(57,255,136,0.8)" : "rgba(57,255,136,0.25)";
+      ctx.beginPath(); ctx.arc(px, py, hot ? 3 : 2, 0, Math.PI*2); ctx.fill();
+    }
+    if (hot){
+      const [lx, ly] = qpt(cu, 0.5); ctx.font = "11px Consolas, monospace";
+      const w = ctx.measureText(label).width + 8;
+      ctx.fillStyle = "rgba(2,12,7,0.9)"; ctx.fillRect(lx - w/2, ly - 9, w, 15);
+      ctx.fillStyle = "#39ffd4"; ctx.textAlign = "center"; ctx.fillText(label, lx, ly + 2); ctx.textAlign = "left";
+      ctx.font = "13px Consolas, monospace";
+    }
+  }
+  // Ultron's directing beam
+  if (S && S.state.directing && S.state.directing !== "command" && LAYOUT[S.state.directing]){
+    const [a,b]=center("command"), [c,d]=center(S.state.directing);
+    ctx.strokeStyle = "#39ffd4"; ctx.lineWidth = 2.5; ctx.setLineDash([10,8]); ctx.lineDashOffset = -t*40;
+    ctx.shadowColor="#39ffd4"; ctx.shadowBlur=12; ctx.beginPath(); ctx.moveTo(a,b); ctx.lineTo(c,d); ctx.stroke();
+    ctx.setLineDash([]); ctx.shadowBlur=0;
+  }
+  // rooms
+  for (const k in LAYOUT){
+    const r = LAYOUT[k], on = roomActive(k), sel = k === openRoom, hv = k === hover;
+    const O = S ? S.ops : null, paused = O && O.paused[k], forced = O && O.forced[k];
+    ctx.shadowColor = paused ? "#ff6b6b" : "#39ff88"; ctx.shadowBlur = on ? 18 + 8*Math.sin(t*3) : (sel || hv ? 12 : 6);
+    ctx.fillStyle = paused ? "rgba(40,12,12,0.85)" : on ? "rgba(20,70,40,0.85)" : "rgba(8,28,16,0.85)";
+    ctx.strokeStyle = sel ? "#39ffd4" : paused ? "#8a2d2d" : on || hv ? "#39ff88" : "#1d5a35"; ctx.lineWidth = sel ? 3 : 2;
+    ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 14); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.fillStyle = on ? "#b9ffd2" : "#5fae80";
+    ctx.fillText(S ? S.rooms[k].toUpperCase() : k, r.x + 12, r.y + 22);
+    if (!S) continue;
+    // badges
+    let bx = r.x + 12; ctx.font = "10px Consolas, monospace";
+    const badge = (txt, col) => { const w = ctx.measureText(txt).width + 10; ctx.strokeStyle = col; ctx.lineWidth = 1;
+      ctx.strokeRect(bx, r.y + 31, w, 14); ctx.fillStyle = col; ctx.fillText(txt, bx + 5, r.y + 41); bx += w + 5; };
+    if (paused) badge("PAUSED", "#ff6b6b");
+    if (forced && !paused) badge("NO QUOTA", "#ffb347");
+    const ms = O.milestones.rooms[k];
+    if (ms) badge(`${ms.reached ? "DONE" : "GOAL"} ${Math.round(ms.current)}/${Math.round(ms.target)}`, ms.reached ? "#39ff88" : "#ffd239");
+    if (O.settings.weights[k] && O.settings.weights[k] !== 1) badge(`x${O.settings.weights[k]}`, "#39ffd4");
+    // today line
+    const d = O.today[k];
+    if (d && (O.control_rooms.includes(k))){
+      ctx.fillStyle = "#8fcfa8"; ctx.font = "11px Consolas, monospace";
+      ctx.fillText(`today ${d.passed} ok / ${d.failed} fail`, r.x + 12, r.y + 122);
+      if (d.your_review){ ctx.fillStyle = "#ffd239"; ctx.textAlign = "right";
+        ctx.fillText(k === "video" ? `${d.your_review} queued` : `${d.your_review} to review`, r.x + r.w - 12, r.y + 122); ctx.textAlign = "left"; }
+    }
+    // progress bar for the current job
+    const cur = S.current[k], stages = (O.info[k] || {}).stages || [];
+    if (cur && stages.length){
+      const frac = Math.min(1, (cur.stage + (cur.frac || 0)) / Math.max(1, stages.length - 1));
+      ctx.fillStyle = "#0b2a18"; ctx.fillRect(r.x + 12, r.y + 130, r.w - 24, 6);
+      ctx.fillStyle = "#39ff88"; ctx.fillRect(r.x + 12, r.y + 130, (r.w - 24) * Math.max(0.04, frac), 6);
+      ctx.fillStyle = "#39ffd4"; ctx.fillText((cur.detail || stages[cur.stage] || cur.status).toUpperCase(), r.x + 12, r.y + 146);
+    }
+    ctx.font = "13px Consolas, monospace";
+  }
+  // agent dots
+  for (const a of (S ? S.agents : [])){
+    if (!LAYOUT[a.room]) continue;
+    const r = LAYOUT[a.room], x = r.x + r.w/2, col = COLORS[a.status] || "#39ff88", busy = !["idle","resting"].includes(a.status);
+    const rad = 9 + (busy ? 2*Math.sin(t*5) : 0);
+    ctx.fillStyle = col; ctx.textAlign = "center"; ctx.fillText(a.status, x, r.y + 64);
+    ctx.shadowColor = col; ctx.shadowBlur = busy ? 20 : 4;
+    ctx.beginPath(); ctx.arc(x, r.y + 80, rad, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = "#d9ffe6"; ctx.fillText(a.name, x, r.y + 104); ctx.textAlign = "left";
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+function roomAt(ev){
+  const b = cv.getBoundingClientRect(), x = (ev.clientX - b.left - view.ox) / view.sc, y = (ev.clientY - b.top - view.oy) / view.sc;
+  for (const k in LAYOUT){ const r = LAYOUT[k]; if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return k; }
+  return null;
+}
+cv.addEventListener("mousemove", e => { hover = roomAt(e); cv.style.cursor = hover ? "pointer" : "default"; });
+cv.addEventListener("mouseleave", () => hover = null);
+cv.addEventListener("click", e => { const k = roomAt(e); if (k) showRoom(k); });
+
+// ---------------- factory drawer ----------------
+let lastRoomLoad = 0, roomDirty = false;   // dirty = unsaved typing in the drawer
+function showRoom(k){ roomDirty = false; openRoom = k; $("drawer").classList.remove("hidden"); $("drawer").innerHTML = '<div class="small">loading...</div>'; loadRoom(k); }
+function closeRoom(){ openRoom = null; $("drawer").classList.add("hidden"); }
+async function loadRoom(k){
+  lastRoomLoad = Date.now();
+  const d = await fetch(`/api/room/${k}`).then(r => r.json()).catch(() => null);
+  if (d && openRoom === k) renderRoom(d);
+}
+function chips(stages, cur){
+  return `<div class="chips">${stages.map((s, i) => `<span class="chip ${cur && i < cur.stage ? "done" : cur && i === cur.stage ? "now" : ""}">${esc(s)}</span>`).join("")}</div>`;
+}
+function bar(cur, target, label){
+  const f = target ? Math.min(1, cur / target) : 0;
+  return `<div class="pbar"><i style="width:${(f*100).toFixed(1)}%"></i></div><div class="meta">${label}</div>`;
+}
+function roomLink(k){ return `<a href="#" data-room="${esc(k)}">${esc((S && S.rooms[k]) || k)}</a>`; }
+function renderRoom(d){
+  const O = S ? S.ops : null, ctrl = d.controllable, cur = d.current, st = d.info.stages || [];
+  const when = ts => ts ? new Date(ts*1000).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"}) : "";
+  let h = `<div class="dhead"><div><b>${esc(d.name.toUpperCase())}</b>`;
+  if (d.agent) h += `<div class="meta">${esc(d.agent.name)} &middot; ${esc(d.agent.role)} &middot; <span style="color:${COLORS[d.agent.status]||"#39ff88"}">${esc(d.agent.status)}</span></div>`;
+  h += `</div><button class="x" data-close-drawer>&times;</button></div>`;
+  const badges = [];
+  if (d.paused) badges.push(`<span class="tag red">PAUSED${d.manual_pause ? "" : " (milestone reached)"}</span>`);
+  if (d.forced && !d.paused) badges.push(`<span class="tag orange">NO QUOTA${d.manual_override ? "" : " (chasing milestone)"}</span>`);
+  if (d.queued_run) badges.push(`<span class="tag cyan">RUN QUEUED</span>`);
+  if (badges.length) h += `<div>${badges.join(" ")}</div>`;
+
+  h += `<h3>HOW IT WORKS</h3><div class="small">${esc(d.info.how || "")}</div>`;
+  if (d.flows_in.length || d.flows_out.length){
+    h += `<h3>CONNECTIONS</h3><div class="small">`;
+    for (const [k, lbl] of d.flows_in) h += `&larr; ${roomLink(k)} <span class="meta">${esc(lbl)}</span><br>`;
+    for (const [k, lbl] of d.flows_out) h += `&rarr; ${roomLink(k)} <span class="meta">${esc(lbl)}</span><br>`;
+    h += `</div>`;
+  }
+  if (st.length){
+    h += `<h3>NOW</h3>`;
+    if (cur){
+      h += `<div class="small">#${esc(cur.id)} ${esc(cur.label)}${cur.attempts > 1 ? ` <span class="meta">(attempt ${esc(cur.attempts)})</span>` : ""}</div>`;
+      h += chips(st, cur);
+      if (cur.detail) h += bar(cur.frac || 0, 1, esc(cur.detail));
+    } else {
+      h += `<div class="small">${d.paused ? "paused" : "nothing in progress"}${d.agent && d.agent.task ? ": " + esc(d.agent.task) : ""}</div>` + chips(st, null);
+    }
+  }
+  const td = d.today || {};
+  if (ctrl){
+    h += `<h3>TODAY</h3><div class="grid4">
+      <div><b>${td.created||0}</b><span>started</span></div><div><b>${td.passed||0}</b><span>passed</span></div>
+      <div><b>${td.failed||0}</b><span>failed</span></div><div><b class="${td.your_review ? "warn" : ""}">${td.your_review||0}</b><span>${d.id === "video" ? "scheduled" : "for your review"}</span></div></div>`;
+    const pass = (td.passed||0) + (td.failed||0) ? Math.round(100 * td.passed / (td.passed + td.failed)) : null;
+    h += `<div class="meta">pass rate today: ${pass === null ? "-" : pass + "%"} &middot; all time: approved ${d.all_time.approved}, rejected ${d.all_time.rejected}</div>`;
+  }
+  if (ctrl || d.id === "ledger"){
+    const m = d.money || {};
+    h += `<h3>MONEY</h3><div class="small">revenue <b>${money(m.revenue)}</b> &middot; cost <b>${money(m.cost)}</b> &middot; profit <b>${money(m.profit)}</b></div>`;
+    if (d.milestone) h += bar(d.milestone.current, d.milestone.target,
+      `${d.milestone.reached ? "milestone reached" : "milestone"}: ${money(d.milestone.current)} / ${money(d.milestone.target)} ${esc(d.metric)}`);
+  }
+  if (ctrl){
+    const w = d.weight || 1, tgt = d.milestone ? d.milestone.target : "";
+    h += `<h3>CONTROLS</h3><div class="ctrls">
+      <button data-act="pause" class="${d.manual_pause ? "danger" : ""}">${d.manual_pause ? "RESUME" : "PAUSE"}</button>
+      <button data-act="override" class="${d.manual_override ? "on" : ""}">${d.manual_override ? "QUOTA OVERRIDE ON" : "QUOTA OVERRIDE OFF"}</button>
+      <button data-act="run" ${d.paused ? "disabled" : ""}>RUN ONE NOW</button></div>
+      <div class="ctrls">${d.id !== "video" ? `<label>priority <select data-act="weight">${[0.5,1,1.5,2,3,4].map(v => `<option value="${v}" ${v == w ? "selected" : ""}>x${v}</option>`).join("")}</select></label>` : ""}
+      <label>money goal <input data-act="target" type="number" min="0" step="1" value="${esc(tgt)}" placeholder="none" style="width:90px"></label>
+      <button data-act="settarget">SET</button></div>
+      <div class="meta">Money goals apply when Operations mode is "run until milestones".</div>`;
+  } else if (d.id === "rnd"){
+    h += `<h3>CONTROLS</h3><div class="small">Scout runs inside the video pipeline. Control it from ${roomLink("video")}.</div>`;
+  } else if (d.id === "command"){
+    h += `<h3>CONTROLS</h3><button data-act="ops" class="wide">OPEN OPERATIONS</button>`;
+    if (S){ h += `<h3>YOUR REVIEW BACKLOG</h3><div class="small">` + Object.entries(S.ops.today).filter(([k,v]) => v.your_review && k !== "video")
+        .map(([k,v]) => `${roomLink(k)}: <b>${v.your_review}</b>`).join("<br>") + `</div><a class="queue" href="/deck" target="deck">OPEN REVIEW DECK</a>`; }
+  } else if (d.id === "ledger"){
+    h += `<a class="queue" href="/review#ledger">ENTER REVENUE / COSTS</a>`;
+  }
+  if (d.id === "video" && d.video){
+    const V = d.video, c = V.counts || {};
+    h += `<h3>PIPELINE</h3><div class="small">ideas ready <b>${V.ideas}</b> &middot; scheduled <b>${c.scheduled||0}</b> &middot; published <b>${c.published||0}</b> &middot; failed <b>${c.failed||0}</b><br>
+      platforms: <b>${V.connected.length ? esc(V.connected.join(", ")) : "none connected"}</b> &middot; publishing ${V.paused ? "<b class='warn'>OFF</b>" : "on"}</div>`;
+  }
+  if (!["command","rnd","ledger"].includes(d.id)) h += `<a class="queue" href="/deck#${d.id}" target="deck">READ + JUDGE OUTPUT IN REVIEW DECK</a>`;
+  if (d.recent.length){
+    h += `<h3>RECENT ${d.id === "rnd" ? "IDEAS" : d.id === "ledger" ? "ENTRIES" : "OUTPUT"}</h3><div class="list">`;
+    for (const x of d.recent){
+      let title = esc(x.title || "(untitled)");
+      if (d.id === "video" && ["scheduled","published","rejected"].includes(x.status)) title = `<a href="/api/video/${x.id}/file" target="_blank">${title}</a>`;
+      else if (!["video","rnd","ledger"].includes(d.id)) title = `<a href="/deck#${d.id}" target="deck">${title}</a>`;
+      const extra = x.amount !== undefined ? ` ${money(x.amount)}` : x.duration ? ` ${Math.round(x.duration)}s` : x.score ? ` score ${Number(x.score).toFixed(1)}` : "";
+      h += `<div class="li"><span class="st ${esc(x.status)}">${esc(x.status)}</span> ${title}<span class="meta">${extra} ${esc(when(x.ts))}</span>`
+         + (x.note && !["rnd", "ledger", "command"].includes(d.id) ? `<div class="meta">${esc(String(x.note).slice(0, 140))}</div>` : "") + `</div>`;
+    }
+    h += `</div>`;
+  }
+  if (d.events.length){
+    h += `<h3>ACTIVITY</h3>` + d.events.map(e => `<div class="ev"><span>${new Date(e.ts*1000).toLocaleTimeString()}</span> <b>${esc(e.agent)}</b> ${esc(e.msg)}</div>`).join("");
+  }
+  const dr = $("drawer"), scroll = dr.scrollTop;
+  if (roomDirty) return;   // don't clobber a value you are typing
+  dr.innerHTML = h; dr.scrollTop = scroll; dr.dataset.room = d.id;
+}
+$("drawer").addEventListener("click", e => {
+  const a = e.target.closest("a[data-room]"); if (a){ e.preventDefault(); showRoom(a.dataset.room); return; }
+  if (e.target.closest("[data-close-drawer]")) return closeRoom();
+  const b = e.target.closest("button[data-act]"); if (!b || b.disabled || !S) return;
+  const k = openRoom, s = S.ops.settings, name = S.rooms[k];
+  if (b.dataset.act === "pause"){
+    const p = s.paused.includes(k) ? s.paused.filter(r => r !== k) : s.paused.concat([k]);
+    opsSet({paused: p}, `${s.paused.includes(k) ? "resumed" : "paused"} ${name}`);
+  } else if (b.dataset.act === "override"){
+    const on = s.override.all || s.override.rooms.includes(k);
+    const o = on ? {all: false, rooms: (s.override.all ? S.ops.control_rooms : s.override.rooms).filter(r => r !== k)}
+                 : {all: s.override.all, rooms: s.override.rooms.concat([k])};
+    opsSet({override: o}, `quota override ${on ? "OFF" : "ON"} for ${name}`);
+  } else if (b.dataset.act === "run"){
+    post(`/api/room/${k}/run`).then(() => loadRoom(k));
+  } else if (b.dataset.act === "settarget"){
+    const v = parseFloat($("drawer").querySelector('input[data-act="target"]').value);
+    const tg = Object.assign({}, s.targets); if (v > 0) tg[k] = v; else delete tg[k];
+    roomDirty = false;
+    opsSet({targets: tg}, `money goal for ${name}: ${v > 0 ? v : "none"}`);
+  } else if (b.dataset.act === "ops"){ openOps(); }
+});
+$("drawer").addEventListener("input", e => { if (e.target.dataset.act === "target") roomDirty = true; });
+$("drawer").addEventListener("change", e => {
+  if (e.target.dataset.act === "weight" && S){
+    const w = Object.assign({}, S.ops.settings.weights, {[openRoom]: parseFloat(e.target.value)});
+    opsSet({weights: w}, `priority x${e.target.value} for ${S.rooms[openRoom]}`);
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape"){ closeOps(); closeRoom(); } });
+
+// ---------------- operations panel ----------------
+let opsDirty = false, opsSig = "";   // dirty = you changed a field and haven't saved yet
+function openOps(){ opsDirty = false; $("ops").classList.remove("hidden"); renderOps(true); }
+function closeOps(){ $("ops").classList.add("hidden"); opsDirty = false; }
+$("opsBtn").onclick = openOps;
+$("ops").addEventListener("click", e => { if (e.target === $("ops") || e.target.closest("[data-close]")) closeOps(); });
+
+function renderOps(force){
+  if (!S || $("ops").classList.contains("hidden")) return;
+  const box = $("opsBody");
+  const O = S.ops, s = O.settings, ms = O.milestones, sc = s.schedule;
+  const sig = JSON.stringify([s, ms, O.paused, O.forced, O.today, O.cap, O.in_schedule, Object.keys(S.current)]);
+  if (!force && (opsDirty || sig === opsSig)) return;   // nothing new, or unsaved edits: don't redraw
+  opsSig = sig;
+  const coll = ms.collective;
+  let h = `<section><h3>RUN MODE</h3>
+    <label class="radio"><input type="radio" name="mode" value="normal" ${s.mode === "normal" ? "checked" : ""}> <b>Daily quota</b> <span class="meta">stop at ${O.cap} tasks/day (except factories with quota override)</span></label>
+    <label class="radio"><input type="radio" name="mode" value="milestone" ${s.mode === "milestone" ? "checked" : ""}> <b>Run until milestones</b> <span class="meta">factories ignore the quota until their money goal (or the collective goal) is reached</span></label>
+    <div class="row"><label>goal counts <select id="o_metric"><option value="revenue" ${s.metric === "revenue" ? "selected" : ""}>revenue</option><option value="profit" ${s.metric === "profit" ? "selected" : ""}>profit</option></select></label>
+    <label>when a goal is reached <select id="o_after"><option value="quota" ${s.after_milestone === "quota" ? "selected" : ""}>back to daily quota</option><option value="pause" ${s.after_milestone === "pause" ? "selected" : ""}>pause that factory</option></select></label>
+    <label>collective goal <input id="o_coll" type="number" min="0" step="1" value="${s.collective_target || ""}" placeholder="none" style="width:110px"></label></div>
+    ${coll ? bar(coll.current, coll.target, `all factories: ${money(coll.current)} / ${money(coll.target)} ${esc(ms.metric)}${coll.reached ? " (reached)" : ""}`) : ""}
+    <div class="meta">Factories without their own goal follow the collective goal. Money comes from the ledger (you enter it).</div>
+  </section>`;
+  h += `<section><h3>FACTORIES</h3><table class="optable"><tr><th>factory</th><th>now</th><th>today</th><th>pause</th><th>no quota</th><th>priority</th><th>money goal</th><th></th></tr>`;
+  for (const k of O.control_rooms){
+    const p = s.paused.includes(k), ov = s.override.all || s.override.rooms.includes(k), m = ms.rooms[k], d = O.today[k] || {};
+    const cur = S.current[k], state = O.paused[k] ? '<span class="tag red">paused</span>' : O.forced[k] ? '<span class="tag orange">no quota</span>' : cur ? '<span class="tag cyan">working</span>' : '<span class="meta">idle</span>';
+    h += `<tr data-room="${k}"><td>${roomLink(k)}</td><td>${state}</td><td class="meta">${d.passed||0} ok / ${d.failed||0} fail</td>
+      <td><button data-op="pause" class="${p ? "danger" : ""}">${p ? "PAUSED" : "pause"}</button></td>
+      <td><button data-op="override" class="${ov ? "on" : ""}" ${s.override.all ? "disabled" : ""}>${ov ? "ON" : "off"}</button></td>
+      <td>${k === "video" ? '<span class="meta">-</span>' : `<select data-op="weight">${[0.5,1,1.5,2,3,4].map(v => `<option value="${v}" ${v == (s.weights[k]||1) ? "selected" : ""}>x${v}</option>`).join("")}</select>`}</td>
+      <td><input data-op="target" type="number" min="0" step="1" value="${m ? m.target : ""}" placeholder="none" style="width:80px">
+        ${m ? `<div class="pbar thin"><i style="width:${Math.min(100, 100*m.current/m.target).toFixed(1)}%"></i></div><span class="meta">${money(m.current)}${m.reached ? " done" : ""}</span>` : ""}</td>
+      <td><button data-op="run" ${O.paused[k] ? "disabled" : ""}>run now</button></td></tr>`;
+  }
+  h += `</table><div class="ctrls"><button data-op="pauseall" class="danger">PAUSE ALL FACTORIES</button><button data-op="resumeall">RESUME ALL</button>
+    <button data-op="allover" class="${s.override.all ? "on" : ""}">${s.override.all ? "ALL QUOTA OVERRIDE: ON" : "ALL QUOTA OVERRIDE: OFF"}</button>
+    <button data-op="savetargets">SAVE MONEY GOALS</button></div></section>`;
+  h += `<section><h3>LIMITS &amp; WORKING HOURS</h3><div class="row">
+    <label>daily task cap <input id="o_cap" type="number" min="1" max="1000" value="${s.daily_task_cap || ""}" placeholder="${O.cap}" style="width:80px"></label>
+    <label><input id="o_sched" type="checkbox" ${sc.enabled ? "checked" : ""}> only work between</label>
+    <input id="o_start" type="time" value="${esc(sc.start)}"> and <input id="o_stop" type="time" value="${esc(sc.stop)}">
+    <span class="${O.in_schedule ? "meta" : "warn"}">${sc.enabled ? (O.in_schedule ? "inside working hours now" : "OUTSIDE working hours: only publishing runs") : "always on"}</span></div>
+    <div class="meta">Publishing slots always run. Run-now buttons work outside working hours. The PAUSE button (top right) still stops everything.</div>
+  </section>
+  <div class="ctrls"><button data-op="save" class="wide primary">SAVE MODE, GOALS &amp; HOURS</button></div>`;
+  box.innerHTML = h;
+}
+$("opsBody").addEventListener("click", e => {
+  const a = e.target.closest("a[data-room]"); if (a){ e.preventDefault(); closeOps(); showRoom(a.dataset.room); return; }
+  const b = e.target.closest("button[data-op]"); if (!b || b.disabled || !S) return;
+  const s = S.ops.settings, k = (b.closest("tr") || {}).dataset ? b.closest("tr")?.dataset.room : null, op = b.dataset.op;
+  if (op === "pause"){ const p = s.paused.includes(k) ? s.paused.filter(r => r !== k) : s.paused.concat([k]); opsSet({paused: p}, `${s.paused.includes(k) ? "resumed" : "paused"} ${S.rooms[k]}`); }
+  else if (op === "override"){ const on = s.override.rooms.includes(k); opsSet({override: {all: false, rooms: on ? s.override.rooms.filter(r => r !== k) : s.override.rooms.concat([k])}}, `quota override ${on ? "OFF" : "ON"} for ${S.rooms[k]}`); }
+  else if (op === "run"){ post(`/api/room/${k}/run`); }
+  else if (op === "pauseall"){ opsSet({paused: S.ops.control_rooms.slice()}, "paused all factories"); }
+  else if (op === "resumeall"){ opsSet({paused: []}, "resumed all factories"); }
+  else if (op === "allover"){ opsSet({override: {all: !s.override.all, rooms: s.override.rooms}}, `all quota override ${s.override.all ? "OFF" : "ON"}`); }
+  else if (op === "savetargets" || op === "save"){
+    const tg = {};
+    $("opsBody").querySelectorAll('input[data-op="target"]').forEach(i => { const v = parseFloat(i.value); if (v > 0) tg[i.closest("tr").dataset.room] = v; });
+    const patch = {targets: tg};
+    if (op === "save"){
+      Object.assign(patch, {
+        mode: ($("opsBody").querySelector('input[name="mode"]:checked') || {}).value,
+        metric: $("o_metric").value, after_milestone: $("o_after").value,
+        collective_target: parseFloat($("o_coll").value) || 0,
+        daily_task_cap: parseInt($("o_cap").value) || 0,
+        schedule: {enabled: $("o_sched").checked, start: $("o_start").value, stop: $("o_stop").value},
+      });
+    }
+    opsSet(patch, op === "save" ? "saved mode, goals and hours" : "saved money goals").then(() => { opsDirty = false; renderOps(true); });
+  }
+});
+$("opsBody").addEventListener("input", e => { if (e.target.dataset.op !== "weight") opsDirty = true; });
+$("opsBody").addEventListener("change", e => {
+  if (e.target.dataset.op !== "weight"){ opsDirty = true; return; }
+  if (S){
+    const k = e.target.closest("tr").dataset.room, w = Object.assign({}, S.ops.settings.weights, {[k]: parseFloat(e.target.value)});
+    opsSet({weights: w}, `priority x${e.target.value} for ${S.rooms[k]}`);
+  }
+});
+
+// ---------------- live state ----------------
+function render(){
+  const O = S.ops, s = O.settings;
+  $("rev").textContent = money(S.ledger.revenue);
+  $("cost").textContent = money(S.ledger.cost);
+  $("profit").textContent = money(S.ledger.profit);
+  $("done").textContent = S.done_today;
+  $("cap").textContent = `${S.created_today}/${S.cap}`;
+  $("mode").textContent = s.mode === "milestone" ? "MILESTONES" : "QUOTA";
+  $("model").textContent = S.model;
+  $("tok").textContent = S.tokens_hour;
+  $("pending").textContent = S.review_pending;
+  $("pause").textContent = S.state.paused ? "RESUME" : "PAUSE";
+  $("pause").className = S.state.paused ? "danger" : "";
+  const V = S.video, c = V.counts;
+  $("vids").textContent = `${(c.scheduled||0)}/${(c.published||0)}`;
+  $("slot").textContent = V.next_slot ? new Date(V.next_slot*1000).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "tomorrow";
+  $("plat").textContent = V.connected.length ? V.connected.join(", ") : "none";
+  $("pub").textContent = V.paused ? "PUBLISHING OFF" : "PUBLISHING ON";
+  $("pub").className = V.paused ? "danger" : "";
+  // operations summary
+  const paused = O.control_rooms.filter(k => O.paused[k]), forced = O.control_rooms.filter(k => O.forced[k] && !O.paused[k]);
+  const short = k => esc((S.rooms[k] || k).replace(/^Factory \d: /, ""));
+  let os = `mode: <b>${s.mode === "milestone" ? "run until milestones" : "daily quota"}</b> (${S.created_today}/${O.cap} tasks)<br>`;
+  os += `hours: <b>${s.schedule.enabled ? `${esc(s.schedule.start)}-${esc(s.schedule.stop)}` : "always"}</b>${O.in_schedule ? "" : ' <span class="warn">off-hours</span>'}<br>`;
+  if (paused.length) os += `paused: <span class="warn">${paused.map(short).join(", ")}</span><br>`;
+  if (forced.length) os += `no quota: <b style="color:#ffb347">${forced.map(short).join(", ")}</b><br>`;
+  if (O.milestones.collective){ const m = O.milestones.collective; os += bar(m.current, m.target, `collective goal ${money(m.current)} / ${money(m.target)}`); }
+  $("opsSum").innerHTML = os;
+  const best = Object.entries(V.best).filter(([g,o]) => o !== null);
+  $("rnd").innerHTML = (V.locked ? "<b>LOCKED</b> " : "") + `${V.scored} scored, ${V.ideas} ideas ready<br>` +
+    (best.length ? best.map(([g,o]) => `${esc(g)}: <b>${esc(o)}</b>`).join("<br>") : "learning starts after the first videos are 24h old");
+  const rr = Object.entries(S.revenue_by_room);
+  $("rev_rooms").innerHTML = rr.length ? rr.map(([r,v]) =>
+    `${esc(S.rooms[r]||r)}: <b>${money(v.profit)}</b> <small>(${money(v.revenue)} in)</small>`).join("<br>") : "no ledger entries yet";
+  $("note").textContent = S.state.note + (S.state.image_busy ? "  [LLM paused: rendering image]" : "");
+  $("agents").innerHTML = S.agents.map(a => `
+    <div class="agent" data-room="${esc(a.room)}"><i style="background:${COLORS[a.status]||"#39ff88"}"></i>
+      <b>${esc(a.name)}</b> <small>${esc(a.role)}</small>
+      <div class="st">${esc(a.status)}</div><div class="task">${esc(a.task) || "&mdash;"}</div></div>`).join("");
+  $("log").innerHTML = S.events.map(e => `
+    <div class="ev"><span>${new Date(e.ts*1000).toLocaleTimeString()}</span> <b>${esc(e.agent)}</b> ${esc(e.msg)}</div>`).join("");
+  if (openRoom && Date.now() - lastRoomLoad > 1500) loadRoom(openRoom);
+  renderOps(false);
+}
+$("agents").addEventListener("click", e => { const a = e.target.closest(".agent[data-room]"); if (a && LAYOUT[a.dataset.room]) showRoom(a.dataset.room); });
+
+function connect(){
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => $("link").textContent = "LIVE";
+  ws.onmessage = m => { S = JSON.parse(m.data); render(); };
+  ws.onclose = () => { $("link").textContent = "LOST"; setTimeout(connect, 2000); };
+}
+connect();
+$("pause").onclick = () => fetch("/api/pause", {method:"POST"});
+$("pub").onclick = () => fetch("/api/publishing", {method:"POST"});
+</script>
+</body>
+</html>

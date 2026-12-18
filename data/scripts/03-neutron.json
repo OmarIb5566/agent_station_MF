@@ -1,0 +1,18 @@
+{"title": "A Teaspoon of Neutron Star Has a Mass of 5.5 Trillion kg",
+ "caption": "A teaspoon of neutron star sounds normal. The number is absolutely ridiculous. #Space #NeutronStar #Astronomy #SpaceFacts #ScienceShorts",
+ "hook_text": "ONE TEASPOON?",
+ "facts": ["A neutron star is the collapsed core of a massive star.", "Its density is comparable to an atomic nucleus.", "A neutron star is about 20 km across.", "A 4.929 ml teaspoon would have a mass over 5.5 x 10^12 kg.", "That is about 900 times the mass of the Great Pyramid of Giza."],
+ "scenes": [
+  {"narration": "What would one teaspoon of neutron star stuff weigh? Take a guess.", "headline": "ONE TEASPOON?", "layout": "think", "prop": "spoon", "face": "confused"},
+  {"narration": "About the same as a spoonful of sugar? Not even close. Not even the same galaxy.", "headline": "NOT EVEN CLOSE", "layout": "crossed_out", "props": ["spoon", "apple"], "gag": "sidekick", "quip": "ADD SOME TEA"},
+  {"narration": "A neutron star is what is left when a giant star collapses and its core gets crushed.", "headline": "A CRUSHED STAR", "layout": "steps", "props": ["star", "lightning", "planet"], "labels": ["big star", "collapse", "tiny core"]},
+  {"narration": "Its matter is packed as tight as the inside of an atom. No empty space at all.", "headline": "ATOM-LEVEL TIGHT", "layout": "labeled", "prop": "atom", "tags": ["no gaps", "all packed"], "gag": "shock"},
+  {"narration": "The whole star is only about twenty kilometres across. Roughly the size of a city.", "headline": "20 KM ACROSS", "layout": "versus", "props": ["star", "city"], "labels": ["neutron star", "a city"]},
+  {"narration": "Now scoop out one normal teaspoon. Just under five millilitres. Tiny, right?", "headline": "JUST ONE SPOON", "layout": "figure_with", "prop": "spoon", "tag": "4.9 ml", "face": "happy"},
+  {"narration": "Put it on a kitchen scale and the scale does not survive the meeting.", "headline": "RIP SCALE", "layout": "figure_with", "prop": "scale", "tag": "error", "face": "worried", "gag": "bonk", "gag_prop": "scale"},
+  {"narration": "Wait for it. That one spoon would have a mass over five point five trillion kilograms.", "headline": "WAIT...", "layout": "talk", "say": "TRILLION?!", "face": "surprised", "gag": "mindblown"},
+  {"narration": "Five point five trillion. That is a five with twelve digits after it.", "headline": "KILOGRAMS!", "layout": "big_number", "text": "5.5 TRILLION"},
+  {"narration": "That is about nine hundred Great Pyramids of Giza, squeezed into your spoon.", "headline": "900 PYRAMIDS", "layout": "versus", "props": ["spoon", "pyramid"], "labels": ["one spoon", "x 900"], "gag": "sparkle"},
+  {"narration": "Of course, this is a thought experiment. Nobody is scooping this up and taking it home.", "headline": "DON'T TRY THIS", "layout": "crossed_out", "props": ["spoon", "house"], "gag": "sidekick", "quip": "NOT DISHWASHER SAFE"},
+  {"narration": "So what does a teaspoon of neutron star weigh? More than nine hundred pyramids.", "headline": "HEAVIEST SPOON EVER", "layout": "figure_with", "prop": "spoon", "tag": "5.5 trillion kg", "face": "surprised"}
+ ]}

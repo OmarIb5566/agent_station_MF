@@ -1,0 +1,50 @@
+You write Python drawing code for a hand-drawn technical cutaway (cross-section) diagram in a vertical video.
+
+CANVAS: 1080 wide x 1920 tall. x grows right, y grows DOWN. The ground surface is at y = G = 1180.
+Above ground (y < 1180) is a purple sky (already painted). Below ground is soil (already painted).
+Top 250 px are covered by a title bar, bottom 1740-1920 by subtitles: keep the structure between y=300 and y=1740.
+
+DRAWING API (call these, nothing else):
+  poly(points, fill)        closed polygon, points = [(x, y), ...], black hand-drawn outline
+  rect(x0, y0, x1, y1, fill)
+  circ(x, y, r, fill)
+  line(points, width, color)   open polyline
+Colours: pass an RGB tuple, or one of the names in COL:
+  COL = {"clay": (232,205,150), "clay_dark": (170,140,95), "water": (110,190,240), "ice": (190,236,250),
+         "straw": (205,185,95), "dark": (72,52,92), "tunnel": (60,40,30), "sun": (250,214,60),
+         "warm_air": (238,165,160), "cool_air": (170,210,238), "grey": (150,150,150), "white": (255,255,255)}
+Allowed: math, loops, helper functions inside draw(). No imports, no text (labels are added later).
+
+OUTPUT: one Python function
+
+def draw():
+    ... calls to poly/rect/circ/line ...
+    return {
+        "component_name": [(x, y), ...],   # outline polygon of each component, used to point labels at it
+        ...
+    }
+
+EXAMPLE (a different topic, a well):
+def draw():
+    rect(500, 1180, 580, 1600, COL["dark"])            # shaft
+    rect(470, 1100, 500, 1180, COL["clay"])            # left rim
+    rect(580, 1100, 610, 1180, COL["clay"])            # right rim
+    rect(505, 1520, 575, 1600, COL["water"])           # water at the bottom
+    line([(480, 1000), (600, 1000)], 8, COL["clay_dark"])   # crossbar
+    return {"shaft": [(500,1180),(580,1180),(580,1600),(500,1600)],
+            "water": [(505,1520),(575,1520),(575,1600),(505,1600)],
+            "rim": [(470,1100),(610,1100),(610,1180),(470,1180)]}
+
+TASK: draw a cross-section of a Persian YAKHCHAL (ancient desert ice house). It must contain, with these exact component names:
+  sun          the sun in the upper left sky
+  shade_wall   a tall thin wall (about 10 m high) on the left, south of the pools
+  basin        a shallow freezing pool at ground level, right of the shade wall, in its shadow
+  water        the 5-10 cm water layer inside the basin
+  dome         a tall stepped cone dome (the yakhchal) with thick walls, a vent hole at the top, interior visible
+  pit          a deep underground storage pit directly under the dome, lined with thick walls
+  ice          stacked ice blocks in the bottom of the pit, with a straw cover layer on top
+  qanat        a horizontal underground water tunnel deep in the soil, with vertical well shafts up to the surface
+  soil         the ground below y=1180
+Make it accurate, clear and detailed: wall thickness visible, warm air (top) and cool air (bottom) inside the dome,
+brick course lines on walls, stairs down into the pit. Use realistic proportions (dome about 11 m tall, wall 10 m).
+Return ONLY the Python code.

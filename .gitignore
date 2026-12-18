@@ -1,0 +1,26 @@
+# secrets: never commit
+data/secrets.json
+data/client_secret.json
+data/tokens/
+
+# runtime data and large files
+data/
+.venv/
+ComfyUI/
+ollama-models/
+outbox/
+ready_to_publish/
+videos/
+agent-station/
+__pycache__/
+*.pyc
+
+# keep hand-written scripts and the model benchmark (code + prompts only)
+!data/
+data/*
+!data/scripts/
+!data/bench/
+data/bench/*.png
+data/bench/*_*.py
+data/bench/*_*.json
+!data/bench/run_world.py

@@ -1,0 +1,74 @@
+# Agent Station (aka "money factory")
+
+Local dashboard where a manager agent (Ultron) runs worker agents. Each room is a small online business line. Agents draft; the owner (Omar) reviews and publishes, except videos, which auto-post 3x/day.
+Owner prefers: simple over clever, copy-pasteable instructions, direct feedback, no em-dashes, low verbosity.
+
+## Run
+- `setup.bat` once (idempotent; rerun after changing requirements.txt). Logs: `data\setup.log`, command output `data\setup-commands.log`.
+- `start.bat` starts Ollama (if needed), ComfyUI (127.0.0.1:8188), the server (127.0.0.1:8000) and opens the browser. Log: `data\server.log`. Close its window to stop (ComfyUI may keep running; next start reuses it).
+- `connect.bat` = one-time OAuth for YouTube / Meta / TikTok (`python -m app.connect [youtube|meta|tiktok]`).
+- Pages: `/` dashboard, `/deck` review deck (read + judge real output per factory), `/review` old queue + ledger.
+
+## Machine
+Windows 11, i5-14600K, 32 GB RAM, RTX 4060 Ti 8 GB (driver 610.88), PowerShell 5.1.
+C: has ~15 GB free. EVERYTHING heavy lives on F:. Ollama models are in `F:\agent-station\ollama-models`
+(set BOTH the user env var OLLAMA_MODELS and the Ollama app's Settings > Model location; the app setting overrides the env var).
+App venv `.venv` = Python 3.11. ComfyUI has its own `ComfyUI\.venv` with torch 2.14.1+cu130.
+
+## Hard rules (from the owner's original brief)
+- LLM: local qwen3:8b via Ollama only (`think: false`, `format: json`, keep_alive 30m, num_ctx 4096). One model call at a time (lock in llm.py).
+  - Owner-approved exception (2026-12-18): Claude writes the drawing code + beats for cutaway videos (local models failed `data/bench`). Workflow: `.claude/skills/cutaway-video/SKILL.md`, one fresh session per video. Worlds: `app/worlds/<name>.py` (or built-in in `app/diagram.py`); preview: `data/scripts/preview_diagram.py`.
+- Exception approved by owner: Perplexity Agent API for video idea research (key in data/secrets.json).
+- Agents never create accounts, log in, message anyone, or handle money. Non-video rooms only write files for review.
+  Exception approved by owner: the video factory auto-publishes to YouTube Shorts, Facebook Reels, Instagram Reels, TikTok with AI-generated labels.
+- Ledger is owner-entered only; no agent code path writes to it.
+- Everything binds to 127.0.0.1. Never send owner files/data anywhere except the platform uploads.
+- Disk check before downloads: stop if free space would drop below 40 GB.
+- LLM is unloaded (keep_alive 0) before image generation; ComfyUI /free after. 8 GB VRAM can't hold both.
+- Never commit/print secrets: data/secrets.json, data/client_secret.json, data/tokens/.
+
+## Code map (app/)
+- `config.py` defaults; overrides in `data/settings.json` (BOM-safe read).
+- `rooms.py` rooms + agents: Command (Ultron), Research (Nova), POD (Forge), Services (Atlas), Content (Quill), Assets (Pixel), Video (Reel), Video R&D (Scout), Ledger.
+- `engine.py` main loop. Order per iteration: Ollama check > pause > `video.publish_due()` > stuck reviews > night images > `video.tick()` > generic task (assign/work/review). Worker JSON is validated, 1 retry, then blocked. Ultron review: code prechecks (disclosure, NOT included, no `$` prices) + LLM pass/fail; max 2 rewrites.
+  Idea 1 taste: `db.taste(room)` (owner approve/reject reasons) feeds briefs + reviews. Idea 2: `next_room()` smooth weighted round-robin by ledger revenue. Idea 3: POD/asset images deferred to `night_hours` [1,7].
+- `video.py` Scout: Perplexity (`/v1/agent`, effort fast) or local fallback > 12 ideas > LLM shortlist top 4. Reel: epsilon-greedy format "genes" (duration 15/20/30/45, category, hook pattern, writing, pace, captions, visual, voice) > shot-plan script > Ultron review > render > `scheduled`. Script JSON: title, caption, hook_text, scenes[{narration, visual, camera, emphasis, sfx}]. First attempt is strict (visual must not copy narration, hook max ~12 words, hook_text required), second attempt fills gaps. Slots `publish_times` 09:00/15:00/21:00, missed by >2h = skipped. Analytics every 6h: score = log1p(views)*(0.5+avg_pct/100)+3*likes/(views+10); format locks after 30 scored with clear winners (kv `locked_format`). Duration gene is overwritten with the real rendered length. Video buffer: 4 at night, 1 by day. Own daily limit, NOT the generic 40-task cap.
+- `facts.py` fact pipeline for Reel, run before scripting: gather() reads Wikipedia (search by title only, keeps paragraphs that mention the topic, crude 4-letter stems) plus Perplexity when a key is set > fact_sheet() (qwen3, temp 0.1, facts ONLY from sources, corrects a false angle) cached in kv `facts:<video id>` > Reel writes using only those facts > check() makes qwen3 CITE a fact per line (F#/none/missing); any 'missing' = rewrite (counts toward max_rewrites). No usable source = video failed ('no reliable source'). Citation-style checking was far more reliable than asking qwen3 to judge true/false.
+- `skills/video-director/SKILL.md` Reel's directing playbook (hooks, shot rules, camera, emphasis, sfx). Text after the `PLAYBOOK` line is injected into the script prompt, keep it under ~450 words (num_ctx 4096). Distilled from the Seedance 2.0 creator skills in `reference/` (MIT, Roman Knox), adapted to the local engine.
+- Explainer format (default since 2026-12-15, gene visual='stickman'): `skills/explainer/SKILL.md` playbook (arc: question hook > obstacle > steps > "wait..." > big reveal > twist > payoff). Reel writes per scene: narration, headline, layout + slots; `video.validate_explainer()` enforces new line per scene, layout variety, big_number from FACTS. `app/illustrate.py` draws it in code (Pillow, 2x supersampled, hand-drawn wobble, stroke-by-stroke draw-on, 67 icons + synonyms, unknown props -> word card, 8 LAYOUTS so the model never places coordinates). `render.render_explainer()`: Piper per scene -> scene length -> illustrate.render_scene -> concat -> mix -> mux. No GPU/ComfyUI needed (~3-4 min per 45-60s video). Old SD path kept for old rows. Owner's quality bar: the stick-figure "how did ancient people make maps" short (72s, labeled drawings, question hook).
+- Explainer humor + voice (2026-12-15): script is written in TWO qwen3 passes (`write_explainer`: 1) story lines with ARC + a joke every 3rd line, `check_story`; 2) staging per line: headline, layout, slots, optional gag). Gags (`illustrate.Gag`): bonk, sweat, shock, sparkle, mindblown, zzz, sidekick (sarcastic cat with a quip); each has a synthesized comic SFX (`render.synth_sfx`: boing/pop/slide/bonk/twinkle) placed at the gag time. Figures blink. Voice: Kokoro v1.0 local (`data/voices/kokoro/`, kokoro-onnx; default voice am_michael) with per-line speed (`delivery_speed`); Piper remains for old rows. pip needs `--use-feature=truststore` (SSL) and PIP_CACHE_DIR/TMP on F: (C: is nearly full).
+- Owner scripts + technical cutaway (2026-12-16): hand-written scripts live in `data/scripts/*.json`; render + queue with `.venv/Scripts/python.exe data/scripts/render_pack.py data/scripts/<file>.json` (inserts a video row, status owner_render -> scheduled). Explainers have burned-in word-highlight subtitles. `"engine": "diagram"` scripts use `app/diagram.py`: one code-drawn labeled engineering world (WORLDS, e.g. yakhchal), beats with a camera [cx, cy, zoom] and fx (label, arrows sun/heat/cold/water, dim, highlight, tint, night, badge, quip). New worlds = new draw function in WORLDS.
+- `render.py` SD 1.5 512x768 + hires 1.5x pass > Piper TTS per scene > silent scene clips (zoompan camera move per scene, grade, vignette, grain; scene 1 = hook_text slam + shake; other scenes = word-pop captions with emphasis words/numbers in yellow; white flash on impact cuts) > concat > numpy audio mix (voice + synthesized impact/whoosh/riser + music bed ducked under voice) > mux with loudnorm -14 LUFS. Music: drop royalty-free tracks in `data/music/`, else a soft synth pad. SFX overrides: `data/sfx/{impact,whoosh,riser}.wav`.
+- `social.py` publish + stats: YouTube (google-api-python-client, containsSyntheticMedia), FB Reels (`/video_reels` + rupload), IG Reels (resumable container), TikTok (Direct Post, is_aigc, PKCE hex). `connect.py` OAuth on 127.0.0.1:8765.
+- `ops.py` owner controls, stored in kv `ops`: per-factory pause, priority weights (x0.25-4 on top of revenue weighting), quota override (per factory or all), run mode `normal` (daily cap) or `milestone` (factories ignore the cap until their money goal, or the collective goal, is reached; metric revenue|profit; after reaching: back to quota or pause), working hours (outside them only publishing + run-now), daily cap override. Also INFO (how each factory works + pipeline stages) and FLOWS (map arrows). Engine order: Ollama > global pause > publish_due > run_now queue > working hours > stuck reviews > night images > video.tick (unless video paused) > tasks (paused rooms skipped; when capped only forced rooms get new briefs).
+- Live progress: `engine.state["progress"]["video"]` set by `video.stage()` and the render.py progress callback (images i/n, scenes i/n, audio mix). `main.current_work()` maps tasks/videos to stage indexes.
+- Ollama watchdog (engine.py): unreachable > OLLAMA_GRACE (15s) -> `llm.start_ollama()` launches the Ollama desktop app (its Model location setting points at F:), fallback `ollama serve` with OLLAMA_MODELS; retries every OLLAMA_RETRY (120s). `llm.LLMDown` (a BaseException, so per-task `except Exception` can't swallow it) is raised on connection errors; the loop requeues the work. On recovery and at startup `db.requeue_outage_blocked()` requeues tasks blocked by connection errors. Cause of the 2026-11-26 outage: the Ollama app was quit cleanly (tray/window/update prompt), not a crash.
+- `db.py` SQLite `data/station.db`: agents, tasks, events, reviews, ledger, tokens, ideas, videos, slots, kv. Light migrations in init().
+- `main.py` FastAPI + WebSocket snapshot (includes `ops` summary and `current` work). Management API: GET/POST `/api/ops`, GET `/api/room/{id}` (drawer data), POST `/api/room/{id}/run` (run now). `comfy.py`, `llm.py`, `web.py` small clients.
+- `static/` plain HTML/JS/Canvas, dark green sci-fi theme. Dashboard: clickable factories on the map (drawer with how it works, connections, live pipeline, today, money/goal, controls, recent output, activity), flow arrows, per-room badges/progress, OPERATIONS modal. Forms keep unsaved edits (dirty flags) because the WebSocket pushes state every 1-2 s.
+- Review deck (`static/deck.html`, `/api/deck*`, `/api/deck_video*`, `/api/video/{id}/approve`): factory tabs with counts, list (to review / approved / rejected / archived, newest / random / oldest, search), detail = rendered output + image + the brief Ultron gave + Ultron's review + deliverable spec; videos show player, hook, shot plan, verified facts. Approve/reject with reason chips + text (reject requires a reason), keys J/K/A/R/E/1-9. "Archive" sets old pending drafts to status `archived` (files untouched, no taste signal, restorable). `db.taste()` = last N approved + rejected per room as "title (your reason)" (falls back to task summary when the title is a section label), fed into Ultron's briefs and reviews; video uses `videos.owner_verdict` + owner_reason. `engine.draft_title()` skips labels like '## Niche Name'.
+- UI test without touching the live station: run the app on port 8001 against a DB copy with `engine.loop` replaced (see git-less pattern in Testing).
+
+## Status (2026-12-07)
+- Owner decision: reach an MVP for EACH factory before going online. No platform connecting until then.
+- Station ran 11-26 to 11-29, was off until 12-07, now running again (Ollama app updated to 0.40.19). 2714 tasks total: 2690 passed, 23 blocked + 1 failed (all Content: disclosure line / affiliate placeholder format).
+- Quota override was ON for research, content and video (kv `ops`); that is why 11-27/11-28 did 1069/1388 tasks instead of 40. Turned OFF for research/content on 12-07 (video still overridden). Normal mode, no milestone, no ledger entries (money = 0).
+- Review queue: 2690 pending, never reviewed by the owner (review deck built 12-07 to fix this) (research 1290, content 1239, pod 55, services 54, assets 52). Owner approve/reject feeds `db.taste()`, so with no reviews the taste signal is empty.
+- Video: rebuilt around the video-director skill + facts.py. Old slideshow videos 2-6 were pulled (status `rejected`, owner_reason set); 1 and 8 failed (8 = Titanic, correctly failed fact check). Videos 7, 9, 10, 11 (new pipeline, 12-40s) are `scheduled` and waiting.
+- Reel is idle since 11-26 by design: it stops when `video_buffer` (4) videos are scheduled/in progress, and with no platform connected nothing leaves the queue. To make more test videos: reject some in /review or raise video_buffer.
+- NOT YET RUN AT ALL: connect.py OAuth flows and all social.py upload/stats code. Expect fixes on first real use (Meta insight metric names and TikTok PKCE encoding are the least certain).
+- Disk: F: has ~22 GB free (below the 40 GB download rule). agent-station uses ~25 GB (ollama-models 18 GB, ComfyUI 7 GB); the rest of F: is other data. No new model downloads until space is freed.
+- Backup of the pre-skill video code: `data/backup/2026-11-26/`.
+
+## Known issues / next work
+1. MVP per factory first. Then connect platforms one by one (YouTube first), run connect.bat, fix errors, verify first real post on each.
+2. Theme monoculture: every brief follows Nova's latest niche (now "inclusive bioluminescent art nouveau 2D game assets" in every room). Fix: don't feed research notes into services/content briefs.
+2b. Volume over quality: override + an auto-passing Ultron produced thousands of near-identical drafts. Override now off for research/content; next, define an MVP bar per factory before scaling volume.
+3. Explainer scripts (qwen3:8b ceiling): endings repeat the main point, some prop picks are odd (atom for sugar), videos run ~45s vs 60 target. Visual engine is solid.
+3b. Facts: fixed with facts.py (sources + cited check). Remaining: narration lines come out short (4-6 words, videos ~17-20s instead of 30), checker is slightly over-strict (can flag questions), angle sometimes drifts to a duller fact.
+4. TikTok posts are private until app audit; YouTube may be private until API audit.
+5. Stray old folder `F:\agent-station\agent-station` (an earlier zip extract), not used, safe for the owner to delete.
+6. PowerShell 5.1 gotchas: never name a function like an exe (`Py` shadowed `py`), keep .ps1 ASCII-only, write JSON with `-Encoding ascii`, check `$LASTEXITCODE` (ErrorActionPreference Continue).
+
+## Testing
+No test suite. Pattern used so far: mock Ollama (http.server on 11434 returning canned JSON per system prompt) + mock ComfyUI (8188) + fake TTS, run `engine.loop()` for N seconds against a temp copy of app/ and static/, then inspect the DB.

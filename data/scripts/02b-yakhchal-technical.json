@@ -1,0 +1,966 @@
+{
+ "engine": "diagram",
+ "world": "yakhchal",
+ "title": "How Persians Built a Refrigerator Without Electricity",
+ "caption": "No electricity. No compressor. Just winter, shade, earth and clever engineering. #AncientPersia #Engineering #Yakhchal #HistoryFacts #Shorts",
+ "hook_text": "A DESERT FRIDGE?",
+ "facts": [
+  "Shade walls up to about 10 m high on the south side of the freezing pools.",
+  "Water layers 5-10 cm deep froze on clear winter nights.",
+  "Ice was stored in an underground pit under a thick mud-brick dome.",
+  "Qanats supplied water where available.",
+  "Some chambers reached thousands of cubic metres."
+ ],
+ "beats": [
+  {
+   "narration": "Imagine building a refrigerator in the middle of a desert. No electricity. No compressor.",
+   "headline": "A DESERT FRIDGE?",
+   "cam": [
+    540,
+    960,
+    1.0
+   ],
+   "fx": [
+    {
+     "type": "arrows",
+     "color": "sun",
+     "at": 0.3,
+     "paths": [
+      [
+       [
+        180,
+        420
+       ],
+       [
+        500,
+        760
+       ]
+      ],
+      [
+       [
+        170,
+        440
+       ],
+       [
+        330,
+        1000
+       ]
+      ],
+      [
+       [
+        200,
+        400
+       ],
+       [
+        720,
+        600
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "label",
+     "title": "YAKHCHAL",
+     "sub": "ancient Persian ice house",
+     "pos": [
+      760,
+      420
+     ],
+     "anchor": "dome",
+     "at": 1.0
+    }
+   ]
+  },
+  {
+   "narration": "So how did ancient Persians keep ice frozen all the way through the summer?",
+   "headline": "ICE ALL SUMMER?",
+   "cam": [
+    540,
+    960,
+    1.0
+   ],
+   "fx": [
+    {
+     "type": "arrows",
+     "color": "sun",
+     "at": 0.0,
+     "paths": [
+      [
+       [
+        180,
+        420
+       ],
+       [
+        500,
+        760
+       ]
+      ],
+      [
+       [
+        170,
+        440
+       ],
+       [
+        330,
+        1000
+       ]
+      ],
+      [
+       [
+        200,
+        400
+       ],
+       [
+        720,
+        600
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "label",
+     "title": "DESERT SUN",
+     "sub": "the enemy",
+     "pos": [
+      330,
+      560
+     ],
+     "anchor": "sun",
+     "at": 0.4
+    },
+    {
+     "type": "quip",
+     "text": "BAD SPOT FOR ICE CREAM",
+     "at": 2.0
+    }
+   ]
+  },
+  {
+   "narration": "Component one: a tall shade wall, sometimes around ten metres high.",
+   "headline": "01  SHADE WALL",
+   "cam": [
+    300,
+    900,
+    1.8
+   ],
+   "fx": [
+    {
+     "type": "highlight",
+     "comp": "shade_wall",
+     "at": 0.5
+    },
+    {
+     "type": "dim",
+     "a": [
+      130,
+      640
+     ],
+     "b": [
+      130,
+      1180
+     ],
+     "text": "~10 M",
+     "at": 1.0,
+     "side": "left"
+    },
+    {
+     "type": "label",
+     "title": "SHADE WALL",
+     "sub": "solar protection",
+     "pos": [
+      640,
+      760
+     ],
+     "anchor": [
+      205,
+      760
+     ],
+     "at": 1.6
+    }
+   ]
+  },
+  {
+   "narration": "It stands on the south side and blocks direct sunlight from the shallow pools behind it.",
+   "headline": "01  SHADE WALL",
+   "cam": [
+    300,
+    900,
+    1.8
+   ],
+   "fx": [
+    {
+     "type": "arrows",
+     "color": "sun",
+     "at": 0.2,
+     "paths": [
+      [
+       [
+        60,
+        560
+       ],
+       [
+        148,
+        700
+       ]
+      ],
+      [
+       [
+        40,
+        700
+       ],
+       [
+        148,
+        840
+       ]
+      ],
+      [
+       [
+        30,
+        840
+       ],
+       [
+        148,
+        980
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "label",
+     "title": "FREEZING BASIN",
+     "sub": "kept in the shade",
+     "pos": [
+      380,
+      1300
+     ],
+     "anchor": "water",
+     "at": 1.0
+    },
+    {
+     "type": "label",
+     "title": "SOUTH SIDE",
+     "sub": "faces the sun",
+     "pos": [
+      300,
+      520
+     ],
+     "anchor": [
+      150,
+      640
+     ],
+     "at": 2.0
+    }
+   ]
+  },
+  {
+   "narration": "In winter, workers flooded these pools with water just five to ten centimetres deep.",
+   "headline": "02  ICE-MAKING BASIN",
+   "cam": [
+    345,
+    1130,
+    2.6
+   ],
+   "sfx": "whoosh",
+   "fx": [
+    {
+     "type": "badge",
+     "text": "WINTER",
+     "at": 0.2
+    },
+    {
+     "type": "highlight",
+     "comp": "basin",
+     "color": "cold",
+     "at": 0.6
+    },
+    {
+     "type": "dim",
+     "a": [
+      490,
+      1160
+     ],
+     "b": [
+      490,
+      1180
+     ],
+     "text": "5-10 CM",
+     "at": 1.0
+    },
+    {
+     "type": "label",
+     "title": "SHALLOW WATER LAYER",
+     "sub": "5-10 cm deep",
+     "pos": [
+      345,
+      900
+     ],
+     "anchor": "water",
+     "at": 1.6,
+     "color": "cold"
+    }
+   ]
+  },
+  {
+   "narration": "On clear, freezing nights, the water radiates its heat straight up into the cold sky.",
+   "headline": "02  ICE-MAKING BASIN",
+   "cam": [
+    345,
+    1130,
+    2.6
+   ],
+   "fx": [
+    {
+     "type": "night",
+     "at": 0.0
+    },
+    {
+     "type": "badge",
+     "text": "CLEAR NIGHT",
+     "at": 0.1
+    },
+    {
+     "type": "arrows",
+     "color": "heat",
+     "at": 0.5,
+     "paths": [
+      [
+       [
+        260,
+        1158
+       ],
+       [
+        255,
+        1080
+       ],
+       [
+        265,
+        1010
+       ]
+      ],
+      [
+       [
+        345,
+        1158
+       ],
+       [
+        340,
+        1070
+       ],
+       [
+        350,
+        990
+       ]
+      ],
+      [
+       [
+        430,
+        1158
+       ],
+       [
+        425,
+        1080
+       ],
+       [
+        435,
+        1010
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "label",
+     "title": "RADIATIVE COOLING",
+     "sub": "heat lost to the night sky",
+     "pos": [
+      345,
+      900
+     ],
+     "anchor": [
+      345,
+      1030
+     ],
+     "at": 1.4,
+     "color": "heat"
+    }
+   ]
+  },
+  {
+   "narration": "It freezes. Then they pour another layer on top, again and again, until the ice is thick.",
+   "headline": "02  ICE-MAKING BASIN",
+   "cam": [
+    345,
+    1130,
+    2.6
+   ],
+   "fx": [
+    {
+     "type": "night",
+     "at": 0.0
+    },
+    {
+     "type": "tint",
+     "comp": "water",
+     "from": [
+      110,
+      190,
+      240
+     ],
+     "to": [
+      225,
+      248,
+      255
+     ],
+     "dur": 2.0,
+     "at": 0.3
+    },
+    {
+     "type": "label",
+     "title": "ICE LAYERS",
+     "sub": "layer after layer",
+     "pos": [
+      345,
+      900
+     ],
+     "anchor": "water",
+     "at": 1.2,
+     "color": "cold"
+    }
+   ]
+  },
+  {
+   "narration": "Next, the ice is cut, carried down the stairs, and stacked in a deep underground pit.",
+   "headline": "03  UNDERGROUND PIT",
+   "cam": [
+    760,
+    1360,
+    1.55
+   ],
+   "sfx": "whoosh",
+   "fx": [
+    {
+     "type": "arrows",
+     "color": "cold",
+     "at": 0.3,
+     "paths": [
+      [
+       [
+        470,
+        1140
+       ],
+       [
+        600,
+        1150
+       ],
+       [
+        650,
+        1220
+       ],
+       [
+        720,
+        1330
+       ],
+       [
+        760,
+        1390
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "highlight",
+     "comp": "pit",
+     "at": 0.9
+    },
+    {
+     "type": "label",
+     "title": "UNDERGROUND ICE PIT",
+     "sub": "storage chamber",
+     "pos": [
+      760,
+      1480
+     ],
+     "anchor": "ice",
+     "at": 1.4,
+     "color": "cold"
+    },
+    {
+     "type": "label",
+     "title": "STRAW COVER",
+     "sub": "insulating layer",
+     "pos": [
+      760,
+      1040
+     ],
+     "anchor": [
+      760,
+      1382
+     ],
+     "at": 2.4
+    }
+   ]
+  },
+  {
+   "narration": "Where available, a qanat, an underground water channel, used gravity to bring water in.",
+   "headline": "04  QANAT",
+   "cam": [
+    420,
+    1560,
+    1.35
+   ],
+   "fx": [
+    {
+     "type": "arrows",
+     "color": "water",
+     "at": 0.2,
+     "w": 11,
+     "paths": [
+      [
+       [
+        20,
+        1720
+       ],
+       [
+        380,
+        1720
+       ]
+      ],
+      [
+       [
+        390,
+        1690
+       ],
+       [
+        390,
+        1200
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "highlight",
+     "comp": "qanat",
+     "color": "cold",
+     "at": 0.6
+    },
+    {
+     "type": "label",
+     "title": "QANAT",
+     "sub": "gravity-fed water channel",
+     "pos": [
+      420,
+      1500
+     ],
+     "anchor": [
+      200,
+      1715
+     ],
+     "at": 1.0,
+     "color": "cold"
+    },
+    {
+     "type": "quip",
+     "text": "NOT GOING DOWN THERE",
+     "at": 2.4
+    }
+   ]
+  },
+  {
+   "narration": "But the real engineering is the enclosure: thick mud-brick walls and a massive dome.",
+   "headline": "05  DOME + WALLS",
+   "cam": [
+    760,
+    880,
+    1.3
+   ],
+   "sfx": "whoosh",
+   "fx": [
+    {
+     "type": "highlight",
+     "comp": "dome",
+     "at": 0.4
+    },
+    {
+     "type": "dim",
+     "a": [
+      520,
+      1140
+     ],
+     "b": [
+      588,
+      1140
+     ],
+     "text": "THICK",
+     "at": 1.2
+    },
+    {
+     "type": "label",
+     "title": "MUD-BRICK DOME",
+     "sub": "thick adobe walls",
+     "pos": [
+      760,
+      380
+     ],
+     "anchor": [
+      640,
+      800
+     ],
+     "at": 1.6
+    }
+   ]
+  },
+  {
+   "narration": "Outside heat pushes into the walls, but it gives up long before it reaches the ice.",
+   "headline": "05  DOME + WALLS",
+   "cam": [
+    760,
+    880,
+    1.3
+   ],
+   "fx": [
+    {
+     "type": "arrows",
+     "color": "heat",
+     "at": 0.2,
+     "fade": true,
+     "paths": [
+      [
+       [
+        420,
+        800
+       ],
+       [
+        560,
+        860
+       ],
+       [
+        610,
+        880
+       ]
+      ],
+      [
+       [
+        440,
+        1000
+       ],
+       [
+        560,
+        1050
+       ],
+       [
+        600,
+        1060
+       ]
+      ],
+      [
+       [
+        1080,
+        820
+       ],
+       [
+        960,
+        860
+       ],
+       [
+        905,
+        880
+       ]
+      ],
+      [
+       [
+        1080,
+        1020
+       ],
+       [
+        960,
+        1060
+       ],
+       [
+        920,
+        1070
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "label",
+     "title": "THERMAL RESISTANCE",
+     "sub": "thick walls slow heat",
+     "pos": [
+      760,
+      1440
+     ],
+     "anchor": [
+      590,
+      1000
+     ],
+     "at": 1.3,
+     "color": "heat"
+    }
+   ]
+  },
+  {
+   "narration": "Inside, warm air rises to the top of the dome and escapes, while cold air sinks onto the ice.",
+   "headline": "06  AIRFLOW",
+   "cam": [
+    760,
+    880,
+    1.3
+   ],
+   "fx": [
+    {
+     "type": "arrows",
+     "color": "heat",
+     "at": 0.2,
+     "paths": [
+      [
+       [
+        700,
+        1100
+       ],
+       [
+        720,
+        850
+       ],
+       [
+        750,
+        600
+       ],
+       [
+        760,
+        420
+       ]
+      ],
+      [
+       [
+        820,
+        1100
+       ],
+       [
+        800,
+        850
+       ],
+       [
+        770,
+        600
+       ],
+       [
+        762,
+        420
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "arrows",
+     "color": "cold",
+     "at": 0.9,
+     "paths": [
+      [
+       [
+        660,
+        780
+       ],
+       [
+        650,
+        1000
+       ],
+       [
+        690,
+        1250
+       ]
+      ],
+      [
+       [
+        860,
+        780
+       ],
+       [
+        870,
+        1000
+       ],
+       [
+        830,
+        1250
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "label",
+     "title": "VENT",
+     "sub": "hot air out",
+     "pos": [
+      760,
+      330
+     ],
+     "anchor": "vent",
+     "at": 1.2,
+     "color": "heat"
+    },
+    {
+     "type": "label",
+     "title": "COLD AIR SINKS",
+     "sub": "down to the ice",
+     "pos": [
+      760,
+      1450
+     ],
+     "anchor": [
+      760,
+      1250
+     ],
+     "at": 2.0,
+     "color": "cold"
+    }
+   ]
+  },
+  {
+   "narration": "And the earth around the pit stays far steadier than the blazing surface above it.",
+   "headline": "07  SURROUNDING SOIL",
+   "cam": [
+    700,
+    1450,
+    1.25
+   ],
+   "fx": [
+    {
+     "type": "highlight",
+     "comp": "soil",
+     "at": 0.3
+    },
+    {
+     "type": "label",
+     "title": "SURROUNDING SOIL",
+     "sub": "steady temperature",
+     "pos": [
+      300,
+      1450
+     ],
+     "anchor": [
+      400,
+      1550
+     ],
+     "at": 0.8
+    }
+   ]
+  },
+  {
+   "narration": "Wait. They never made ice in summer. They made it in winter and stored it for months.",
+   "headline": "WAIT...",
+   "cam": [
+    700,
+    1250,
+    1.5
+   ],
+   "sfx": "impact",
+   "fx": [
+    {
+     "type": "badge",
+     "text": "WINTER  >  SUMMER",
+     "at": 0.3
+    },
+    {
+     "type": "highlight",
+     "comp": "ice",
+     "color": "cold",
+     "at": 0.6
+    },
+    {
+     "type": "label",
+     "title": "SEASONAL STORAGE",
+     "sub": "winter ice, used in summer",
+     "pos": [
+      700,
+      1560
+     ],
+     "anchor": "ice",
+     "at": 1.0,
+     "color": "cold"
+    },
+    {
+     "type": "quip",
+     "text": "THEY SCHEDULED WINTER",
+     "at": 2.2
+    }
+   ]
+  },
+  {
+   "narration": "Some chambers held thousands of cubic metres of ice. No compressor. No electricity.",
+   "headline": "PASSIVE COOLING",
+   "cam": [
+    540,
+    960,
+    1.0
+   ],
+   "fx": [
+    {
+     "type": "highlight",
+     "comp": "shade_wall",
+     "at": 0.2
+    },
+    {
+     "type": "highlight",
+     "comp": "basin",
+     "color": "cold",
+     "at": 0.6
+    },
+    {
+     "type": "highlight",
+     "comp": "dome",
+     "at": 1.0
+    },
+    {
+     "type": "highlight",
+     "comp": "pit",
+     "color": "cold",
+     "at": 1.4
+    },
+    {
+     "type": "highlight",
+     "comp": "qanat",
+     "color": "cold",
+     "at": 1.8
+    },
+    {
+     "type": "label",
+     "title": "1,000s OF M3",
+     "sub": "of stored ice",
+     "pos": [
+      760,
+      1600
+     ],
+     "anchor": "ice",
+     "at": 2.2,
+     "color": "cold"
+    }
+   ]
+  },
+  {
+   "narration": "Just winter, shade, earth and clever engineering. The world's original fridge.",
+   "headline": "ZERO ELECTRICITY",
+   "cam": [
+    540,
+    960,
+    1.0
+   ],
+   "fx": [
+    {
+     "type": "label",
+     "title": "ANCIENT ENGINEERING",
+     "sub": "zero electricity",
+     "pos": [
+      540,
+      420
+     ],
+     "anchor": null,
+     "at": 0.3
+    },
+    {
+     "type": "quip",
+     "text": "AND I PAY FOR POWER",
+     "at": 1.6
+    }
+   ]
+  }
+ ]
+}

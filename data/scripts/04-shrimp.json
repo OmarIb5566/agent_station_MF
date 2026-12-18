@@ -1,0 +1,18 @@
+{"title": "The Shrimp Punch That Makes Light",
+ "caption": "This tiny shrimp punches so fast the water boils into bubbles that flash with light. Nature needs to calm down. #MantisShrimp #AnimalFacts #Physics #ScienceExplained #Shorts",
+ "hook_text": "A SHRIMP?!",
+ "facts": ["The peacock mantis shrimp strikes at up to 23 m/s.", "It uses a spring and latch mechanism.", "The strike creates cavitation bubbles.", "The initial impact is around 1,500 newtons.", "Collapsing bubbles produce a tiny flash of light called sonoluminescence."],
+ "scenes": [
+  {"narration": "Can a shrimp punch so fast that it actually makes light? Spoiler: yes.", "headline": "A SHRIMP?!", "layout": "think", "prop": "shrimp", "face": "confused", "gag": "shock"},
+  {"narration": "Meet the peacock mantis shrimp. Tiny, colorful, and armed with ridiculous hardware.", "headline": "MEET THE SHRIMP", "layout": "labeled", "prop": "shrimp", "tags": ["tiny", "colorful", "dangerous"], "gag": "sidekick", "quip": "DON'T TRUST IT"},
+  {"narration": "Its club arm works like a spring held back by a latch, loading up energy.", "headline": "SPRING + LATCH", "layout": "steps", "props": ["magnet", "lock", "lightning"], "labels": ["load", "latch", "release"]},
+  {"narration": "Release the latch and the club flies out at twenty three metres per second.", "headline": "METRES PER SECOND", "layout": "big_number", "text": "23 m/s"},
+  {"narration": "That is about eighty three kilometres per hour. Underwater. From a shrimp.", "headline": "83 KM/H PUNCH", "layout": "versus", "props": ["shrimp", "car"], "labels": ["shrimp", "a car"], "gag": "sweat"},
+  {"narration": "It is so fast that the water in front of the club rips into tiny vapour bubbles.", "headline": "CAVITATION", "layout": "figure_with", "prop": "bubble", "tag": "vapour bubbles", "face": "surprised"},
+  {"narration": "The first hit lands with around one thousand five hundred newtons of force.", "headline": "NEWTONS!", "layout": "big_number", "text": "1,500"},
+  {"narration": "Then the bubbles collapse and smack the prey a second time. One punch, two hits.", "headline": "ONE PUNCH, TWO HITS", "layout": "steps", "props": ["shrimp", "bubble", "lightning"], "labels": ["punch", "bubbles", "second hit"], "gag": "bonk", "gag_prop": "rock"},
+  {"narration": "Wait. When those bubbles collapse, they give off a tiny flash of light.", "headline": "WAIT...", "layout": "talk", "say": "LIGHT?!", "face": "surprised", "gag": "mindblown"},
+  {"narration": "Scientists call it sonoluminescence. A brief flash, not a laser beam. Still wild.", "headline": "SONOLUMINESCENCE", "layout": "labeled", "prop": "bubble", "tags": ["tiny flash", "not a laser"], "gag": "sparkle"},
+  {"narration": "So a shrimp smaller than your hand can smash shells, hit twice, and make light.", "headline": "NATURE IS CHEATING", "layout": "figure_with", "prop": "shrimp", "tag": "the champion", "face": "worried", "gag": "sidekick", "quip": "CHANGING THE LOCKS"},
+  {"narration": "Can a shrimp punch so fast it makes light? Yes, and it does not even break a sweat.", "headline": "YES. IT CAN.", "layout": "versus", "props": ["shrimp", "person"], "labels": ["winner", "hiding"]}
+ ]}

@@ -1,0 +1,18 @@
+{"title": "The Ancient Machine That Predicted Eclipses",
+ "caption": "Over 2,000 years ago, someone built a machine that predicted eclipses. It wasn't magic. It was gears. #AntikytheraMechanism #AncientHistory #AncientTechnology #HistoryFacts #Shorts",
+ "hook_text": "ANCIENT COMPUTER?!",
+ "facts": ["The Antikythera mechanism dates to the second century BC.", "It was recovered from a shipwreck in 1901.", "It is the oldest known analogue computer, hand-powered.", "Its Saros dial tracks about 18 years and 11 days, 223 lunar months, with eclipse predictions.", "Scans suggest 35 meshing gears, 30 still visible."],
+ "scenes": [
+  {"narration": "Could a machine built over two thousand years ago predict eclipses? Seriously?", "headline": "PREDICT ECLIPSES?!", "layout": "think", "prop": "eclipse", "face": "confused"},
+  {"narration": "It looks like a rusty lump of bronze. Probably just a fancy ancient paperweight.", "headline": "JUST A ROCK?", "layout": "figure_with", "prop": "rock", "tag": "boring lump?", "face": "confused", "gag": "sidekick", "quip": "VERY FASHIONABLE"},
+  {"narration": "Divers pulled it out of a Greek shipwreck in 1901. Inside, there were gears.", "headline": "FOUND IN 1901", "layout": "steps", "props": ["boat", "rock", "gear"], "labels": ["shipwreck", "lump", "gears!"]},
+  {"narration": "It is the Antikythera mechanism, built around the second century BC.", "headline": "ANTIKYTHERA", "layout": "labeled", "prop": "gear", "tags": ["bronze", "2nd century BC", "hand-powered"]},
+  {"narration": "Turn the crank and the gears move pointers for the Sun and the Moon across the dials.", "headline": "GEARS RUN THE SKY", "layout": "versus", "props": ["sun", "moon"], "labels": ["sun pointer", "moon pointer"], "gag": "sparkle"},
+  {"narration": "The Moon pointer moves at a different speed, just like the real Moon does.", "headline": "DIFFERENT SPEEDS", "layout": "figure_with", "prop": "moon", "tag": "faster", "face": "surprised"},
+  {"narration": "On the back, a spiral dial tracks a cycle of about eighteen years and eleven days.", "headline": "THE SPIRAL DIAL", "layout": "labeled", "prop": "spiral", "tags": ["18 years", "11 days"], "gag": "sweat"},
+  {"narration": "That is almost exactly two hundred twenty three lunar months.", "headline": "LUNAR MONTHS", "layout": "big_number", "text": "223"},
+  {"narration": "Wait. Marks on that dial show when solar and lunar eclipses could happen.", "headline": "WAIT...", "layout": "talk", "say": "ECLIPSES?!", "face": "surprised", "gag": "mindblown"},
+  {"narration": "This was not a clock. It was a hand-cranked computer predicting the sky years ahead.", "headline": "ECLIPSES. PREDICTED.", "layout": "steps", "props": ["gear", "spiral", "eclipse"], "labels": ["crank", "count", "predict"]},
+  {"narration": "Scans suggest thirty five meshing bronze gears, and thirty are still visible today.", "headline": "BRONZE GEARS", "layout": "big_number", "text": "35"},
+  {"narration": "Ancient Greeks built a gear computer. Meanwhile, I still cannot set my microwave clock.", "headline": "2,000 YEARS AGO", "layout": "versus", "props": ["gear", "clock"], "labels": ["predicts eclipses", "blinks 12:00"], "gag": "sidekick", "quip": "SAME, HONESTLY"}
+ ]}

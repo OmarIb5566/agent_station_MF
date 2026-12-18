@@ -1,0 +1,19 @@
+{"title": "How Persia Kept Ice in the Desert",
+ "caption": "Before electricity, Persian engineers kept ice through the desert summer. The secret? Timing. #AncientPersia #AncientEngineering #HistoryFacts #Science #Shorts",
+ "hook_text": "ICE IN A DESERT?!",
+ "facts": ["Yakhchals date back to at least 400 BCE.", "Ice froze in nearby pools in winter and was stored for summer.", "Some underground spaces reached 5,000 cubic metres.", "Walls used sarooj mortar of sand, clay, egg whites, lime, goat hair and ash.", "The dome let warm air rise and escape."],
+ "scenes": [
+  {"narration": "How did ancient Persians keep ice in the desert, with zero electricity?", "headline": "ICE IN A DESERT?!", "layout": "think", "prop": "ice", "face": "confused", "gag": "sweat"},
+  {"narration": "They did not cool the desert. Records of their trick go back to 400 BCE.", "headline": "400 BCE", "layout": "crossed_out", "props": ["fridge", "lightning"], "gag": "sidekick", "quip": "MY FREEZER CRIES"},
+  {"narration": "The secret was timing. In winter, shallow pools of water froze overnight.", "headline": "STEP 1: WINTER", "layout": "figure_with", "prop": "snowflake", "tag": "freezing nights", "face": "happy"},
+  {"narration": "Workers hauled the ice into a giant building called a yakhchal.", "headline": "THE YAKHCHAL", "layout": "labeled", "prop": "dome", "tags": ["ice house", "tall dome"]},
+  {"narration": "Its walls were made of sarooj: sand, clay, lime, egg whites, goat hair and ash.", "headline": "THE WEIRD RECIPE", "layout": "steps", "props": ["egg", "rock", "fire"], "labels": ["egg whites", "clay + sand", "ash"], "gag": "shock"},
+  {"narration": "Yes, goat hair. Ancient insulation was basically a very strange cake.", "headline": "GOAT HAIR?!", "layout": "talk", "say": "GOAT HAIR?!", "face": "surprised"},
+  {"narration": "The tall dome let hot air rise and escape out the top, away from the ice.", "headline": "HOT AIR GOES UP", "layout": "versus", "props": ["sun", "ice"], "labels": ["hot air out", "cold stays"]},
+  {"narration": "Shade walls blocked the sun, and the ice sat deep underground where it stays cool.", "headline": "JUST PHYSICS", "layout": "figure_with", "prop": "dome", "tag": "no electricity", "face": "happy", "gag": "sparkle"},
+  {"narration": "Wait. They were not making ice in summer at all. They saved winter for later.", "headline": "WAIT...", "layout": "talk", "say": "WAIT, WHAT?", "face": "surprised", "gag": "mindblown"},
+  {"narration": "Freeze it in winter, store it underground, then pull it out in the blazing summer.", "headline": "WINTER TO SUMMER", "layout": "steps", "props": ["snowflake", "dome", "sun"], "labels": ["freeze", "store", "enjoy"]},
+  {"narration": "And some of those underground chambers held up to five thousand cubic metres.", "headline": "CUBIC METRES!", "layout": "big_number", "text": "5,000"},
+  {"narration": "That is a giant ice warehouse hiding under a desert dome, two thousand years ago.", "headline": "ANCIENT MEGA FREEZER", "layout": "versus", "props": ["dome", "fridge"], "labels": ["5,000 m3", "one sad tray"], "gag": "sidekick", "quip": "ONE SAD TRAY"},
+  {"narration": "So how did Persia keep ice in the desert? Winter ice, clever walls, and patience.", "headline": "TIMING + PHYSICS", "layout": "figure_with", "prop": "ice", "tag": "saved from winter", "face": "happy", "gag": "bonk", "gag_prop": "ice"}
+ ]}

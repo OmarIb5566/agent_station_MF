@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent Station - Review</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">AGENT//STATION</div>
+  <div class="tabs">
+    <a href="/">&larr; STATION</a>
+    <a href="#" data-s="pending">PENDING</a>
+    <a href="#" data-s="approved">APPROVED</a>
+    <a href="#" data-s="rejected">REJECTED</a>
+    <a href="#videos">VIDEOS</a>
+    <a href="#ledger">LEDGER</a>
+  </div>
+</header>
+<div class="page">
+  <h2 id="heading">REVIEW QUEUE</h2>
+  <p class="meta">Approve copies the item to ready_to_publish\&lt;room&gt;\. Reject asks why: Ultron learns your taste from the reasons.</p>
+  <div id="items"></div>
+
+  <h2 id="videos">VIDEOS: SCHEDULED (post automatically at the next slots)</h2>
+  <p class="meta">Pull a video before its slot if you don't want it posted. Your reason teaches the video factory.</p>
+  <div id="vsched"></div>
+  <h2>VIDEOS: PUBLISHED</h2>
+  <div id="vpub"></div>
+
+  <h2 id="ledger">LEDGER (manual entries only)</h2>
+  <form id="lf">
+    <select name="room" id="room"></select>
+    <select name="kind"><option value="revenue">revenue</option><option value="cost">cost</option></select>
+    <input name="amount" type="number" step="0.01" min="0" placeholder="amount" required>
+    <select name="review_id" id="link_item"><option value="">(no linked item)</option></select>
+    <input name="note" placeholder="note (e.g. Etsy sale #123)" maxlength="200" size="28">
+    <button>ADD</button>
+  </form>
+  <p id="totals" class="meta"></p>
+  <table><thead><tr><th>Date</th><th>Room</th><th>Kind</th><th>Amount</th><th>Item</th><th>Note</th></tr></thead><tbody id="lrows"></tbody></table>
+</div>
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const url = p => "/" + p.replace(/\\/g, "/").replace(/^ready_to_publish\//, "ready/");
+const post = (u, body) => fetch(u, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body || {})});
+let status = "pending", rooms = {};
+
+async function load(){
+  document.getElementById("heading").textContent = "REVIEW QUEUE: " + status.toUpperCase();
+  const items = await (await fetch(`/api/reviews?status=${status}`)).json();
+  const box = document.getElementById("items");
+  if (!items.length){ box.innerHTML = `<p class="meta">Nothing ${status}.</p>`; return; }
+  const full = await Promise.all(items.map(i => fetch(`/api/review/${i.id}`).then(r => r.json())));
+  box.innerHTML = full.map(i => `
+    <div class="item" id="it${i.id}">
+      <h3>${esc(i.title)}</h3>
+      <div class="meta">#${i.id} &middot; ${esc(rooms[i.room] || i.room)} &middot; task ${i.task_id} &middot; ${esc(i.path)}
+        ${i.reason ? `&middot; reason: ${esc(i.reason)}` : ""}</div>
+      ${i.image_path ? `<img src="${url(i.image_path)}" alt="generated image">` : ""}
+      <pre>${esc(i.content)}</pre>
+      ${status === "pending" ? `
+        <button onclick="act(${i.id},'approve')">APPROVE</button>
+        <input id="why${i.id}" placeholder="why reject? (teaches Ultron)" size="34" maxlength="300">
+        <button class="danger" onclick="act(${i.id},'reject')">REJECT</button>
+        <button onclick="editMode(${i.id})">EDIT</button>
+        <div id="ed${i.id}" hidden><textarea id="ta${i.id}">${esc(i.content)}</textarea>
+          <button onclick="save(${i.id})">SAVE EDIT</button></div>` : ""}
+    </div>`).join("");
+}
+async function act(id, a){
+  const why = document.getElementById("why"+id);
+  await post(`/api/review/${id}/${a}`, {reason: a === "reject" && why ? why.value : ""});
+  load(); loadLedgerItems();
+}
+function editMode(id){ const e = document.getElementById("ed"+id); e.hidden = !e.hidden; }
+async function save(id){
+  const r = await post(`/api/review/${id}/edit`, {content: document.getElementById("ta"+id).value});
+  if (r.ok) load();
+}
+
+const fmtLine = f => { try { const o = JSON.parse(f); return `${o.duration}s &middot; ${esc(o.category)} &middot; hook: ${esc(o.hook)} &middot; ${esc(o.writing)} &middot; ${esc(o.pace)} pace &middot; ${esc(o.visual)} &middot; voice ${esc(o.voice)}`; } catch { return ""; } };
+
+async function loadVideos(){
+  const sched = await (await fetch("/api/videos?status=scheduled")).json();
+  document.getElementById("vsched").innerHTML = sched.length ? sched.map(v => `
+    <div class="item"><h3>${esc(v.title)}</h3>
+      <div class="meta">video #${v.id} &middot; ${Math.round(v.duration||0)}s &middot; ${fmtLine(v.format)}</div>
+      <video src="/api/video/${v.id}/file" controls preload="none"></video>
+      <pre>${esc(v.caption)}</pre>
+      <input id="vwhy${v.id}" placeholder="why pull it? (teaches the factory)" size="34" maxlength="300">
+      <button class="danger" onclick="pull(${v.id})">PULL FROM SCHEDULE</button>
+    </div>`).join("") : `<p class="meta">No videos waiting.</p>`;
+  const pub = await (await fetch("/api/videos?status=published")).json();
+  document.getElementById("vpub").innerHTML = pub.length ? pub.map(v => {
+    const st = JSON.parse(v.stats || "{}"), posts = JSON.parse(v.posts || "{}");
+    return `<div class="item"><h3>${esc(v.title)}</h3>
+      <div class="meta">video #${v.id} &middot; posted ${new Date(v.published_at*1000).toLocaleString()} &middot; ${fmtLine(v.format)}</div>
+      <div class="meta">views ${st.views ?? "-"} &middot; likes ${st.likes ?? "-"} &middot; watched ${st.avg_pct != null ? Math.round(st.avg_pct)+"%" : "-"} &middot; score ${v.score ?? "-"}</div>
+      <div class="meta">${Object.entries(posts).map(([p,i]) => `${esc(p)}: ${String(i).startsWith("ERROR") ? esc(i) : "ok"}`).join(" &middot; ")}</div>
+    </div>`; }).join("") : `<p class="meta">Nothing published yet.</p>`;
+}
+async function pull(id){ await post(`/api/video/${id}/reject`, {reason: document.getElementById("vwhy"+id).value}); loadVideos(); }
+
+async function loadLedgerItems(){
+  const appr = await (await fetch("/api/reviews?status=approved")).json();
+  document.getElementById("link_item").innerHTML = `<option value="">(no linked item)</option>` +
+    appr.map(i => `<option value="${i.id}">#${i.id} ${esc(i.title).slice(0,40)}</option>`).join("");
+}
+async function loadLedger(){
+  const d = await (await fetch("/api/ledger")).json();
+  document.getElementById("totals").textContent =
+    `Revenue ${d.totals.revenue.toFixed(2)} | Costs ${d.totals.cost.toFixed(2)} | Profit ${d.totals.profit.toFixed(2)}`;
+  document.getElementById("lrows").innerHTML = d.entries.map(e => `<tr><td>${new Date(e.ts*1000).toLocaleDateString()}</td>
+    <td>${esc(rooms[e.room] || e.room)}</td><td>${esc(e.kind)}</td><td>${e.amount.toFixed(2)}</td>
+    <td>${e.review_id ? "#"+e.review_id : ""}</td><td>${esc(e.note)}</td></tr>`).join("");
+}
+document.getElementById("lf").onsubmit = async ev => {
+  ev.preventDefault();
+  const f = Object.fromEntries(new FormData(ev.target));
+  f.amount = parseFloat(f.amount); f.review_id = f.review_id ? parseInt(f.review_id) : null;
+  const r = await post("/api/ledger", f);
+  if (r.ok){ ev.target.reset(); loadLedger(); }
+};
+document.querySelectorAll("[data-s]").forEach(a => a.onclick = e => { e.preventDefault(); status = a.dataset.s; load(); });
+
+(async () => {
+  rooms = (await (await fetch("/api/state")).json()).rooms;
+  document.getElementById("room").innerHTML = Object.entries(rooms).filter(([k]) => k !== "command")
+    .map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+  load(); loadVideos(); loadLedger(); loadLedgerItems();
+})();
+</script>
+</body>
+</html>
